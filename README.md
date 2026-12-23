@@ -1,29 +1,18 @@
 # YourCourse Backend
 
-Backend service for **YourCourse**, built with Spring Boot and PostgreSQL to model YouTube video-based courses and their ordered modules.
+Backend service for **YourCourse**, built with Spring Boot and PostgreSQL to manage YouTube video-based courses and their ordered modules.
 
 ## Tech Stack
 
-- **Java** 27
-- **Spring Boot** 4.2.1 (`spring-boot-starter-webmvc`, `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`)
-- **Database** PostgreSQL
-- **Build Tool** Maven (`./mvnw`)
-- **Utilities** Lombok
+- **Java 27** & **Spring Boot 4.2.1** (WebMVC, Data JPA, Validation)
+- **PostgreSQL**
+- **Maven** (`./mvnw`) & **Lombok**
 
-## Current Implementation
+## Architecture
 
-### Domain Models (`me.geetprince.YourCourse.model`)
-
-- **`Course`** (`courses` table)
-  - Fields: `id`, `youtubeVideoId` (unique, non-null), `title` (non-null), `channelName`, `thumbnailUrl`, `durationSeconds`, `viewCount`, `likeCount`, `lastSyncedAt`
-  - Relationship: `@OneToMany` `modules` ordered by `orderIndex ASC` (`CascadeType.ALL`, `orphanRemoval = true`)
-- **`Module`** (`modules` table)
-  - Fields: `id`, `orderIndex` (non-null), `title` (non-null), `startSeconds`, `endSeconds`, `durationSeconds`
-  - Relationship: `@ManyToOne(fetch = FetchType.LAZY)` `course` (`course_id`, non-null)
-
-### Repositories (`me.geetprince.YourCourse.repository`)
-
-- **`CourseRepository`** — extends `JpaRepository<Course, Long>` with `Optional<Course> findByYoutubeVideoId(String youtubeVideoId)`
+- **Models** (`Course`, `Module`): JPA entities mapping courses (YouTube metadata and sync timestamps) to ordered modules (`one-to-many` with cascade and orphan removal).
+- **Repository** (`CourseRepository`): Spring Data JPA repository supporting lookups by `youtubeVideoId`.
+- **Service** (`CourseService`): Parses YouTube video IDs (`watch`, `embed`, `live`, `shorts`, `youtu.be`) and resolves existing courses; YouTube Data API integration is in progress.
 
 ## Project Structure
 
@@ -35,8 +24,10 @@ src/
 │   │   ├── model/
 │   │   │   ├── Course.java
 │   │   │   └── Module.java
-│   │   └── repository/
-│   │       └── CourseRepository.java
+│   │   ├── repository/
+│   │   │   └── CourseRepository.java
+│   │   └── service/
+│   │       └── CourseService.java
 │   └── resources/
 │       └── application.properties
 └── test/
@@ -49,16 +40,22 @@ src/
 ### Prerequisites
 
 - Java 27
-- PostgreSQL
+- PostgreSQL (database: `yourcourse`)
 
-### Run Locally
+### Configuration
+
+Update `src/main/resources/application.properties` with your local PostgreSQL credentials and YouTube Data API v3 key:
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/yourcourse
+spring.datasource.username=postgres
+spring.datasource.password=your_password
+youtube.api.key=YOUR_YOUTUBE_API_KEY
+```
+
+### Run & Test
 
 ```bash
 ./mvnw spring-boot:run
-```
-
-### Run Tests
-
-```bash
 ./mvnw test
 ```

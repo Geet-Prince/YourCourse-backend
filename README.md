@@ -1,4 +1,4 @@
-# YourCourse (`rbackend`)
+# YourCourse Backend
 
 Backend service for **YourCourse**, built with Spring Boot and PostgreSQL to model YouTube video-based courses and their ordered modules.
 
